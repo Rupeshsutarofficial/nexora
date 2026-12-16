@@ -984,7 +984,7 @@ body {
   background: var(--nx-surface);
   border: 1px solid var(--nx-border);
   color: var(--nx-secondary);
-  flex-shrink: 0;
+  flex: 0 0 26px;
 }
 
 .nx-badges {
@@ -1043,7 +1043,7 @@ body {
   text-align: left;
 }
 
-.nx-accordion-head span {
+.nx-accordion-head span:not(.nx-accordion-icon) {
   flex: 1;
 }
 
