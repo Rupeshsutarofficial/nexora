@@ -35,12 +35,12 @@ export function PopupHeader({
         </button>
         <button
           type="button"
-          className="nx-icon-btn"
+          className="nx-icon-btn nx-close-btn"
           aria-label="Close panel"
           title="Close panel"
           onClick={() => window.close()}
         >
-          <IconClear />
+          <IconClear size={15} />
         </button>
       </div>
     </header>

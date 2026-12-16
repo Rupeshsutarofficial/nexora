@@ -111,6 +111,16 @@ body {
   color: var(--nx-text);
 }
 
+.nx-close-btn {
+  background: var(--nx-text);
+  color: #fff;
+}
+
+.nx-close-btn:hover {
+  background: #262626;
+  color: #fff;
+}
+
 .nx-back-btn {
   display: inline-flex;
   align-items: center;
