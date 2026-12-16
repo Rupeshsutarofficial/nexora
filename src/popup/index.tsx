@@ -135,72 +135,75 @@ function PopupApp() {
     }
   }
 
-  useEffect(() => {
-    void (async () => {
-      let list = await refreshRecords();
-      const p = await loadPreferences();
-      setPrefs(p);
+  async function syncActiveTab(isInitial = false) {
+    let list = await refreshRecords();
+    const p = await loadPreferences();
+    setPrefs(p);
 
-      const tabs = await new Promise<chrome.tabs.Tab[]>((resolve) => {
-        chrome.tabs.query({ active: true, currentWindow: true }, resolve);
-      });
-      const tab = tabs[0];
-      const url = tab?.url || "";
-      const isCrm = GESTIONALE_HOST_PATTERN.test(url);
-      setOnGestionale(isCrm);
-      const tabId = tab?.id;
-      setActiveTabId(tabId);
-      if (isCrm && tabId) {
-        chrome.tabs.sendMessage(tabId, { type: "detectGestionaleTab" }, (resp) => {
-          if (chrome.runtime.lastError || !resp?.tab) {
-            setCrmTab("unknown");
-            return;
-          }
-          setCrmTab(resp.tab as GestionaleTabKind);
-        });
-      } else {
-        setCrmTab("unknown");
-      }
-
-      let det: ListingPageDetection | null = null;
-      if (tabId && p.detectSupportedWebsites) {
-        det = await new Promise((resolve) => {
-          chrome.runtime.sendMessage({ type: "detectListingPage", data: { tabId } }, (response) => {
-            if (chrome.runtime.lastError || !response) {
-              resolve(null);
-              return;
-            }
-            resolve(response as ListingPageDetection);
-          });
-        });
-      } else if (url) {
-        det = { supported: false, isListingPage: false, url };
-      }
-      if (det) {
-        setListing(det);
-      }
-
-      if (det?.isListingPage && det.url) {
-        list = await loadProperties();
-        const byUrl = findPropertyBySourceUrl(list, det.url);
-        if (byUrl) {
-          showAnalyzedFromRecord(byUrl, det, p);
-          await savePreferences({ activeListingPropertyId: byUrl.id, selectedPropertyId: byUrl.id });
-          setSelectedId(byUrl.id);
+    const tabs = await new Promise<chrome.tabs.Tab[]>((resolve) => {
+      chrome.tabs.query({ active: true, currentWindow: true }, resolve);
+    });
+    const tab = tabs[0];
+    const url = tab?.url || "";
+    const isCrm = GESTIONALE_HOST_PATTERN.test(url);
+    setOnGestionale(isCrm);
+    const tabId = tab?.id;
+    setActiveTabId(tabId);
+    if (isCrm && tabId) {
+      chrome.tabs.sendMessage(tabId, { type: "detectGestionaleTab" }, (resp) => {
+        if (chrome.runtime.lastError || !resp?.tab) {
+          setCrmTab("unknown");
           return;
         }
-      }
+        setCrmTab(resp.tab as GestionaleTabKind);
+      });
+    } else {
+      setCrmTab("unknown");
+    }
 
-      let selId = p.selectedPropertyId || "";
-      if (selId && !list.some((r) => r.id === selId)) {
-        selId = list[0]?.id || "";
-        await savePreferences({ selectedPropertyId: selId || null });
+    let det: ListingPageDetection | null = null;
+    if (tabId && p.detectSupportedWebsites && !isCrm) {
+      det = await new Promise((resolve) => {
+        chrome.runtime.sendMessage({ type: "detectListingPage", data: { tabId } }, (response) => {
+          if (chrome.runtime.lastError || !response) {
+            resolve(null);
+            return;
+          }
+          resolve(response as ListingPageDetection);
+        });
+      });
+    } else if (url) {
+      det = { supported: false, isListingPage: false, url };
+    }
+    if (det) {
+      setListing(det);
+    }
+
+    if (det?.isListingPage && det.url) {
+      list = await loadProperties();
+      const byUrl = findPropertyBySourceUrl(list, det.url);
+      if (byUrl) {
+        showAnalyzedFromRecord(byUrl, det, p);
+        await savePreferences({ activeListingPropertyId: byUrl.id, selectedPropertyId: byUrl.id });
+        setSelectedId(byUrl.id);
+        return;
       }
-      if (selId) {
-        setSelectedId(selId);
-      }
+    }
+
+    if (!isInitial) {
+      setScreen((prev) => (prev === "fillComplete" || prev === "analyzed" ? "home" : prev));
+    }
+
+    let selId = p.selectedPropertyId || "";
+    if (selId && !list.some((r) => r.id === selId)) {
+      selId = list[0]?.id || "";
+      await savePreferences({ selectedPropertyId: selId || null });
+    }
+    if (selId) {
+      setSelectedId(selId);
+    }
+    if (isInitial) {
       setEditingProperty(null);
-
       if (p.jsonEditorDraft?.trim()) {
         setJsonText(p.jsonEditorDraft);
       } else if (selId) {
@@ -209,7 +212,25 @@ function PopupApp() {
           setJsonText(formatPropertyForEditor(record));
         }
       }
-    })();
+    }
+  }
+
+  useEffect(() => {
+    void syncActiveTab(true);
+    const onActivated = () => {
+      void syncActiveTab(false);
+    };
+    const onUpdated = (_tabId: number, changeInfo: chrome.tabs.TabChangeInfo, tab: chrome.tabs.Tab) => {
+      if (tab.active && (changeInfo.status === "complete" || changeInfo.url)) {
+        void syncActiveTab(false);
+      }
+    };
+    chrome.tabs.onActivated.addListener(onActivated);
+    chrome.tabs.onUpdated.addListener(onUpdated);
+    return () => {
+      chrome.tabs.onActivated.removeListener(onActivated);
+      chrome.tabs.onUpdated.removeListener(onUpdated);
+    };
   }, []);
 
   function persistJsonDraft(text: string) {

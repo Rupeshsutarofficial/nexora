@@ -227,8 +227,15 @@ function handleMessage(
   }
  
 
+if (chrome.sidePanel?.setPanelBehavior) {
+  chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+}
+
 if (chrome.runtime.onInstalled) {
   chrome.runtime.onInstalled.addListener((details) => {
+    if (chrome.sidePanel?.setPanelBehavior) {
+      chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+    }
     if (details.reason === "update") {
       try {
         if (details.previousVersion && details.previousVersion.startsWith("3.2")) {

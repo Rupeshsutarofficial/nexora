@@ -13,7 +13,7 @@
     "96": "images/icon-96.png",
     "128": "images/icon-128.png"
   },
-  "permissions": ["contextMenus", "activeTab", "storage", "scripting", "webNavigation", "clipboardRead", "clipboardWrite"],
+  "permissions": ["contextMenus", "activeTab", "storage", "scripting", "webNavigation", "clipboardRead", "clipboardWrite", "sidePanel"],
   "host_permissions": [
     "https://pannello.gestionaleimmobiliare.it/*",
     "https://www.immobiliare.it/*",
@@ -21,8 +21,10 @@
     "https://www.idealista.it/*",
     "https://idealista.it/*"
   ],
+  "side_panel": {
+    "default_path": "popup.html"
+  },
   "action": {
-    "default_popup": "popup.html",
     "default_icon": {
       "16": "images/icon-16.png",
       "32": "images/icon-32.png",
