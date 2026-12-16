@@ -1,6 +1,6 @@
 import React from "react";
 
-import { IconArchive, IconSettings } from "src/popup/icons";
+import { IconArchive, IconClear, IconSettings } from "src/popup/icons";
 
 export function PopupHeader({
   savedCountLabel,
@@ -32,6 +32,15 @@ export function PopupHeader({
         </button>
         <button type="button" className="nx-icon-btn" aria-label="Settings" title="Settings" onClick={onSettings}>
           <IconSettings />
+        </button>
+        <button
+          type="button"
+          className="nx-icon-btn"
+          aria-label="Close panel"
+          title="Close panel"
+          onClick={() => window.close()}
+        >
+          <IconClear />
         </button>
       </div>
     </header>
