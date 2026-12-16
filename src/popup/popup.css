@@ -806,8 +806,25 @@ body {
 
 /* Analyzed */
 .nx-analyzed-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
   padding: 0 16px 8px;
   border-bottom: 1px solid var(--nx-border);
+}
+
+.nx-analyzed-back {
+  position: absolute;
+  left: 16px;
+  top: 0;
+  margin-top: 0;
+}
+
+.nx-analyzed-nav-badge {
+  font-size: 12px;
+  padding: 4px 12px;
 }
 
 .nx-main-analyzed {

@@ -156,9 +156,13 @@ export function AnalyzedScreen({
     <>
       <PopupHeader savedCountLabel={savedCountLabel} onArchive={onArchive} onSettings={onSettings} />
       <div className="nx-analyzed-nav">
-        <button type="button" className="nx-back-icon" onClick={onBack} aria-label="Back">
+        <button type="button" className="nx-back-icon nx-analyzed-back" onClick={onBack} aria-label="Back">
           <IconBack />
         </button>
+        <span className="nx-badge nx-badge-ok nx-analyzed-nav-badge">
+          <IconCheck size={12} />
+          <strong>{stats.extractedCount} fields extracted</strong>
+        </span>
       </div>
       <main className="nx-main nx-main-analyzed">
         <div className="nx-analyzed-hero">
@@ -204,18 +208,14 @@ export function AnalyzedScreen({
               </span>
             ) : null}
           </div>
-          <div className="nx-badges">
-            <span className="nx-badge nx-badge-ok">
-              <IconCheck size={12} />
-              {stats.extractedCount} fields extracted
-            </span>
-            {stats.reviewCount > 0 ? (
+          {stats.reviewCount > 0 ? (
+            <div className="nx-badges">
               <span className="nx-badge nx-badge-warn">
                 <IconWarning size={12} />
                 {stats.reviewCount} need review
               </span>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </article>
 
         <button type="button" className="nx-json-link" onClick={onViewJson}>
