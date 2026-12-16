@@ -2743,8 +2743,9 @@ body {
 .nx-manual-editor-body .nx-json-editor {
   border: none;
   border-radius: 0;
-  min-height: 200px;
-  max-height: 220px;
+  height: clamp(280px, calc(100vh - 330px), 620px);
+  min-height: 280px;
+  max-height: none;
 }
 
 .nx-manual-placeholder {
