@@ -155,22 +155,22 @@ export function AnalyzedScreen({
   return (
     <>
       <PopupHeader savedCountLabel={savedCountLabel} onArchive={onArchive} onSettings={onSettings} />
-      <div className="nx-analyzed-nav">
-        <button type="button" className="nx-back-icon nx-analyzed-back" onClick={onBack} aria-label="Back">
-          <IconBack />
-        </button>
-        <span className="nx-badge nx-badge-ok nx-analyzed-nav-badge">
-          <IconCheck size={12} />
-          <strong>{stats.extractedCount} fields extracted</strong>
-        </span>
-      </div>
       <main className="nx-main nx-main-analyzed">
-        <div className="nx-analyzed-hero">
-          <IconCheckCircle size={20} className="nx-analyzed-check" />
-          <div>
+        <div className="nx-analyzed-hero-card">
+          <button type="button" className="nx-back-icon nx-fill-back-btn" onClick={onBack} aria-label="Back">
+            <IconBack />
+          </button>
+          <span className="nx-fill-success-icon" aria-hidden>
+            <IconCheckCircle size={18} />
+          </span>
+          <div className="nx-analyzed-hero-copy">
             <h2 className="nx-analyzed-title">Property analyzed</h2>
-            <p className="nx-analyzed-sub">Review the extracted details before filling your CRM.</p>
+            <p className="nx-analyzed-sub">Review details before filling CRM.</p>
           </div>
+          <span className="nx-badge nx-badge-ok nx-analyzed-count-pill">
+            <IconCheck size={12} />
+            <strong>{stats.extractedCount} fields</strong>
+          </span>
         </div>
 
         <article className="nx-summary-card">
@@ -183,123 +183,138 @@ export function AnalyzedScreen({
             <div className="nx-summary-meta">
               <h3 className="nx-summary-name">{title}</h3>
               <p className="nx-summary-loc">{locLine}</p>
-              {price ? <p className="nx-summary-price">{price}</p> : null}
             </div>
+            {price ? <span className="nx-summary-price">{price}</span> : null}
           </div>
-          <div className="nx-summary-specs">
-            {sqm ? (
-              <span>
-                <IconArea /> {sqm} m²
-              </span>
-            ) : null}
-            {beds ? (
-              <span>
-                <IconBed /> {beds} Beds
-              </span>
-            ) : null}
-            {baths ? (
-              <span>
-                <IconBath /> {baths} Baths
-              </span>
-            ) : null}
-            {garage ? (
-              <span>
-                <IconGarage /> {garage} Garage
-              </span>
-            ) : null}
-          </div>
-          {stats.reviewCount > 0 ? (
-            <div className="nx-badges">
+          {sqm || beds || baths || garage ? (
+            <div className="nx-summary-specs">
+              {sqm ? (
+                <span className="nx-crm-stat-pill">
+                  <IconArea size={13} /> {sqm} m²
+                </span>
+              ) : null}
+              {beds ? (
+                <span className="nx-crm-stat-pill">
+                  <IconBed size={13} /> {beds} Beds
+                </span>
+              ) : null}
+              {baths ? (
+                <span className="nx-crm-stat-pill">
+                  <IconBath size={13} /> {baths} Baths
+                </span>
+              ) : null}
+              {garage ? (
+                <span className="nx-crm-stat-pill">
+                  <IconGarage size={13} /> {garage} Garage
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+          <div className="nx-summary-foot">
+            {stats.reviewCount > 0 ? (
               <span className="nx-badge nx-badge-warn">
                 <IconWarning size={12} />
                 {stats.reviewCount} need review
               </span>
-            </div>
-          ) : null}
+            ) : (
+              <span className="nx-crm-ready">
+                <IconCheck size={12} />
+                Ready for CRM
+              </span>
+            )}
+            <button type="button" className="nx-json-pill-btn" onClick={onViewJson}>
+              <IconCode size={13} />
+              View property JSON
+            </button>
+          </div>
         </article>
 
-        <button type="button" className="nx-json-link" onClick={onViewJson}>
-          View property JSON
-        </button>
+        <div className="nx-accordions-card">
+          <section className="nx-accordion">
+            <button type="button" className="nx-accordion-head" onClick={() => setInfoOpen((v) => !v)}>
+              <span className="nx-accordion-icon" aria-hidden>
+                <IconHome size={14} />
+              </span>
+              <span>Property information</span>
+              {infoOpen ? <IconChevronUp /> : <IconChevronDown />}
+            </button>
+            {infoOpen ? (
+              <dl className="nx-field-grid">
+                <FieldRow label="Contract" value={(contract?.tipoContratto as string) || "—"} />
+                <FieldRow label="Property type" value={(contract?.tipologia as string) || "—"} />
+                <FieldRow
+                  label="Type detail"
+                  value={(contract?.tipologiaDettagliata as string) || ""}
+                  needsReview={!contract?.tipologiaDettagliata}
+                  placeholder="Missing detail"
+                />
+                <FieldRow
+                  label="Reference"
+                  value={(measurements?.nRiferimento as string) || ""}
+                  needsReview={!measurements?.nRiferimento}
+                  placeholder="Add reference"
+                />
+                <FieldRow label="Address" value={(location?.indirizzoReale as string) || "—"} />
+                <FieldRow label="Province" value={(location?.provincia as string) || "—"} />
+                <FieldRow label="Municipality" value={(location?.comune as string) || "—"} />
+                <FieldRow
+                  label="Zone"
+                  value={(location?.zona as string) || ""}
+                  needsReview={!location?.zona}
+                  placeholder="Select zone"
+                />
+              </dl>
+            ) : null}
+          </section>
 
-        <section className="nx-accordion">
-          <button type="button" className="nx-accordion-head" onClick={() => setInfoOpen((v) => !v)}>
-            <IconHome size={16} />
-            <span>Property information</span>
-            {infoOpen ? <IconChevronUp /> : <IconChevronDown />}
-          </button>
-          {infoOpen ? (
-            <dl className="nx-field-grid">
-              <FieldRow label="Contract" value={(contract?.tipoContratto as string) || "—"} />
-              <FieldRow label="Property type" value={(contract?.tipologia as string) || "—"} />
-              <FieldRow
-                label="Type detail"
-                value={(contract?.tipologiaDettagliata as string) || ""}
-                needsReview={!contract?.tipologiaDettagliata}
-                placeholder="Missing detail"
-              />
-              <FieldRow
-                label="Reference"
-                value={(measurements?.nRiferimento as string) || ""}
-                needsReview={!measurements?.nRiferimento}
-                placeholder="Add reference"
-              />
-              <FieldRow label="Address" value={(location?.indirizzoReale as string) || "—"} />
-              <FieldRow label="Province" value={(location?.provincia as string) || "—"} />
-              <FieldRow label="Municipality" value={(location?.comune as string) || "—"} />
-              <FieldRow
-                label="Zone"
-                value={(location?.zona as string) || ""}
-                needsReview={!location?.zona}
-                placeholder="Select zone"
-              />
-            </dl>
-          ) : null}
-        </section>
+          <section className="nx-accordion">
+            <button type="button" className="nx-accordion-head" onClick={() => setRoomsOpen((v) => !v)}>
+              <span className="nx-accordion-icon" aria-hidden>
+                <IconBed size={14} />
+              </span>
+              <span>Rooms &amp; spaces</span>
+              {roomsOpen ? <IconChevronUp /> : <IconChevronDown />}
+            </button>
+            {roomsOpen ? (
+              <dl className="nx-field-grid">
+                <FieldRow label="Rooms" value={ambienti?.numeroLocali != null ? String(ambienti.numeroLocali) : "—"} />
+                <FieldRow label="Bedrooms" value={beds != null ? String(beds) : "—"} />
+                <FieldRow label="Bathrooms" value={baths != null ? String(baths) : "—"} />
+                <FieldRow label="Garage" value={garage != null ? String(garage) : "—"} />
+                <FieldRow label="Floor" value={livelli?.pianoNumero != null ? String(livelli.pianoNumero) : "—"} />
+              </dl>
+            ) : null}
+          </section>
 
-        <section className="nx-accordion">
-          <button type="button" className="nx-accordion-head" onClick={() => setRoomsOpen((v) => !v)}>
-            <IconBed size={16} />
-            <span>Rooms &amp; spaces</span>
-            {roomsOpen ? <IconChevronUp /> : <IconChevronDown />}
-          </button>
-          {roomsOpen ? (
-            <dl className="nx-field-grid">
-              <FieldRow label="Rooms" value={ambienti?.numeroLocali != null ? String(ambienti.numeroLocali) : "—"} />
-              <FieldRow label="Bedrooms" value={beds != null ? String(beds) : "—"} />
-              <FieldRow label="Bathrooms" value={baths != null ? String(baths) : "—"} />
-              <FieldRow label="Garage" value={garage != null ? String(garage) : "—"} />
-              <FieldRow label="Floor" value={livelli?.pianoNumero != null ? String(livelli.pianoNumero) : "—"} />
-            </dl>
-          ) : null}
-        </section>
-
-        <section className="nx-accordion">
-          <button type="button" className="nx-accordion-head" onClick={() => setTechOpen((v) => !v)}>
-            <IconArea size={16} />
-            <span>Energy &amp; building</span>
-            {techOpen ? <IconChevronUp /> : <IconChevronDown />}
-          </button>
-          {techOpen ? (
-            <dl className="nx-field-grid">
-              <FieldRow label="Energy class" value={(energy?.classeEnergetica as string) || "—"} />
-              <FieldRow label="Heating" value={heatingLabel(comfort)} />
-              <FieldRow label="Condition" value={(statoImmobile?.statoManutenzione as string) || "—"} />
-              <FieldRow
-                label="Condo fees"
-                value={
-                  measurements?.speseCondominiali != null
-                    ? `${measurements.speseCondominiali} €/mese`
-                    : "—"
-                }
-              />
-              <FieldRow
-                label="Built"
-                value={measurements?.annoCostruzione != null ? String(measurements.annoCostruzione) : "—"}
-              />
-            </dl>
-          ) : null}
-        </section>
+          <section className="nx-accordion">
+            <button type="button" className="nx-accordion-head" onClick={() => setTechOpen((v) => !v)}>
+              <span className="nx-accordion-icon" aria-hidden>
+                <IconArea size={14} />
+              </span>
+              <span>Energy &amp; building</span>
+              {techOpen ? <IconChevronUp /> : <IconChevronDown />}
+            </button>
+            {techOpen ? (
+              <dl className="nx-field-grid">
+                <FieldRow label="Energy class" value={(energy?.classeEnergetica as string) || "—"} />
+                <FieldRow label="Heating" value={heatingLabel(comfort)} />
+                <FieldRow label="Condition" value={(statoImmobile?.statoManutenzione as string) || "—"} />
+                <FieldRow
+                  label="Condo fees"
+                  value={
+                    measurements?.speseCondominiali != null
+                      ? `${measurements.speseCondominiali} €/mese`
+                      : "—"
+                  }
+                />
+                <FieldRow
+                  label="Built"
+                  value={measurements?.annoCostruzione != null ? String(measurements.annoCostruzione) : "—"}
+                />
+              </dl>
+            ) : null}
+          </section>
+        </div>
 
         <div className="nx-analyzed-actions">
           <button type="button" className="nx-btn nx-btn-secondary nx-btn-half" onClick={onSaveOnly} disabled={!stats.valid}>
